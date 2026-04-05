@@ -1,0 +1,52 @@
+<% if (success) { %>
+  <div class="bg-green-100 text-green-700 px-4 py-2 rounded mb-4"><%= success %></div>
+<% } %>
+<% if (error) { %>
+  <div class="bg-red-100 text-red-700 px-4 py-2 rounded mb-4"><%= error %></div>
+<% } %>
+
+<div class="bg-white p-6 rounded-2xl shadow">
+  <div class="flex justify-between items-center mb-4">
+    <h2 class="text-xl font-bold">Data Mahasiswa</h2>
+    <a href="/mahasiswa/create" class="bg-blue-500 text-white px-4 py-2 rounded">+ Tambah</a>
+  </div>
+  <table class="w-full text-left border-collapse">
+    <thead>
+      <tr class="bg-gray-100">
+        <th class="p-3">No</th>
+        <th class="p-3">Nama</th>
+        <th class="p-3">NIM</th>
+        <th class="p-3">Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% mahasiswa.forEach((m, i) => { %>
+      <tr class="border-t">
+        <td class="p-3"><%= i + 1 %></td>
+        <td class="p-3"><%= m.nama %></td>
+        <td class="p-3"><%= m.nim %></td>
+        <td class="p-3 flex gap-2">
+          <a href="/mahasiswa/edit/<%= m.id %>" class="bg-yellow-400 text-white px-3 py-1 rounded">Edit</a>
+          <a href="/mahasiswa/delete/<%= m.id %>" onclick="return konfirmHapus(event, this.href)" class="bg-red-500 text-white px-3 py-1 rounded">Hapus</a>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  function konfirmHapus(e, url) {
+    e.preventDefault();
+    Swal.fire({
+      title: 'Yakin?',
+      text: 'Data akan dihapus permanen!',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, hapus!',
+      cancelButtonText: 'Cancel'
+    }).then((result) => {
+      if (result.isConfirmed) window.location.href = url;
+    });
+  }
+</script>
