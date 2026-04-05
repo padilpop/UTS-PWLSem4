@@ -2,7 +2,7 @@ import { render } from "../config/viewEngine.js";
 import * as model from "../models/mahasiswaModel.js";
 
 export const index = async (c) => {
-  const data = model.getAll();
+  const data = await model.getAll(); 
   const success = c.req.query("success");
   const error = c.req.query("error");
   return c.html(
@@ -16,45 +16,54 @@ export const index = async (c) => {
 };
 
 export const createForm = async (c) => {
-  return c.html(
-    await render("mahasiswa/create", {
-      title: "Tambah Mahasiswa",
-    }, c)
-  );
+  return c.html(await render("mahasiswa/create", { title: "Tambah Mahasiswa" }, c));
 };
 
 export const store = async (c) => {
   const body = await c.req.parseBody();
+  
   if (!body.nama || !body.nim) {
     return c.redirect("/mahasiswa/create?error=Semua field wajib diisi");
   }
-  model.create({ nama: body.nama, nim: body.nim });
-  return c.redirect("/mahasiswa?success=Data berhasil ditambahkan");
+
+  try {
+    await model.create({ nama: body.nama, nim: body.nim });
+    return c.redirect("/mahasiswa?success=Data berhasil ditambahkan");
+  } catch (error) {
+    if (error.code === 'P2002') {
+      return c.redirect("/mahasiswa/create?error=NIM sudah terdaftar, gunakan NIM lain!");
+    }
+    return c.redirect("/mahasiswa/create?error=Terjadi kesalahan pada server");
+  }
 };
 
 export const editForm = async (c) => {
   const id = c.req.param("id");
-  const data = model.getById(id);
-  return c.html(
-    await render("mahasiswa/edit", {
-      title: "Edit Mahasiswa",
-      mhs: data,
-    }, c)
-  );
+  const data = await model.getById(id);
+  return c.html(await render("mahasiswa/edit", { title: "Edit Mahasiswa", mhs: data }, c));
 };
 
 export const updateData = async (c) => {
   const id = c.req.param("id");
   const body = await c.req.parseBody();
+  
   if (!body.nama || !body.nim) {
     return c.redirect(`/mahasiswa/edit/${id}?error=Field tidak boleh kosong`);
   }
-  model.update(id, { nama: body.nama, nim: body.nim });
-  return c.redirect("/mahasiswa?success=Data berhasil diupdate");
+
+  try {
+    await model.update(id, { nama: body.nama, nim: body.nim }); 
+    return c.redirect("/mahasiswa?success=Data berhasil diupdate");
+  } catch (error) {
+    if (error.code === 'P2002') {
+      return c.redirect(`/mahasiswa/edit/${id}?error=NIM sudah terdaftar milik mahasiswa lain!`);
+    }
+    return c.redirect(`/mahasiswa/edit/${id}?error=Terjadi kesalahan server`);
+  }
 };
 
 export const destroy = async (c) => {
   const id = c.req.param("id");
-  model.remove(id);
+  await model.remove(id); 
   return c.redirect("/mahasiswa?success=Data berhasil dihapus");
 };

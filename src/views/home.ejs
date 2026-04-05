@@ -1,16 +1,20 @@
 <div class="grid grid-cols-3 gap-4 mb-6">
+  
   <div class="bg-white p-6 rounded-2xl shadow">
     <p class="text-sm text-gray-500">Total Mahasiswa</p>
-    <p class="text-3xl font-bold text-blue-600">120</p>
+    <p class="text-3xl font-bold text-blue-600"><%= totalMhs %></p> 
   </div>
+
   <div class="bg-white p-6 rounded-2xl shadow">
     <p class="text-sm text-gray-500">Total Dosen</p>
     <p class="text-3xl font-bold text-green-500">35</p>
   </div>
+
   <div class="bg-white p-6 rounded-2xl shadow">
     <p class="text-sm text-gray-500">Total Matkul</p>
     <p class="text-3xl font-bold text-purple-500">50</p>
   </div>
+
 </div>
 
 <div class="bg-white p-6 rounded-2xl shadow">
@@ -24,11 +28,13 @@
       </tr>
     </thead>
     <tbody>
+      <% mahasiswa.forEach((m, i) => { %>
       <tr class="border-t">
-        <td class="p-3">1</td>
-        <td class="p-3">Budi</td>
-        <td class="p-3">12345</td>
+        <td class="p-3"><%= i + 1 %></td>
+        <td class="p-3"><%= m.nama %></td>
+        <td class="p-3"><%= m.nim %></td>
       </tr>
+      <% }) %>
     </tbody>
   </table>
 </div>
